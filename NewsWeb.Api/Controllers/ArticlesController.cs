@@ -40,28 +40,39 @@ public class ArticlesController : ControllerBase
     [HttpPost]
     public async Task<ActionResult<ArticleDTO>> CreateArticle(ArticleInputDTO input)
     {
-        var article = Article.Create(input.Title, input.Content, input.ImageUrl);
+        try
+        {
+            var article = Article.Create(input.Title, input.Content, input.ImageUrl);
 
-        _context.Articles.Add(article);
-        await _context.SaveChangesAsync();
+            _context.Articles.Add(article);
+            await _context.SaveChangesAsync();
 
-        return CreatedAtAction(nameof(GetArticleById), new { id = article.Id }, ArticleDTO.FromArticle(article));
+            return CreatedAtAction(nameof(GetArticleById), new { id = article.Id }, ArticleDTO.FromArticle(article));
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { error = ex.Message });
+        }
     }
-
 
     [HttpPut("{id}")]
     public async Task<ActionResult<ArticleDTO>> UpdateArticle(int id, ArticleInputDTO input)
     {
-        var article = await _context.Articles.FindAsync(id);
-        if (article == null)
+        try
         {
-            return NotFound();
+            var article = await _context.Articles.FindAsync(id);
+            if (article == null)
+            {
+                return NotFound();
+            }
+            article.Update(input.Title, input.Content, input.ImageUrl);
+            await _context.SaveChangesAsync();
+            return Ok(ArticleDTO.FromArticle(article));
         }
-
-        article.Update(input.Title, input.Content, input.ImageUrl);
-        await _context.SaveChangesAsync();
-
-        return Ok(ArticleDTO.FromArticle(article));
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { error = ex.Message });
+        }
     }
 }
 

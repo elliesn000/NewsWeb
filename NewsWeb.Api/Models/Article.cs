@@ -13,6 +13,10 @@ public class Article
 
     public static Article Create(string title, string? content, string? imageUrl)
     {
+        if (string.IsNullOrWhiteSpace(title))
+        {
+            throw new ArgumentException("Error: Title cannot be empty.", nameof(title));
+        }
         return new Article
         {            
             Title = title,
@@ -22,6 +26,10 @@ public class Article
     }
     public void Update(string title, string? content, string? imageUrl)
     {
+        if (string.IsNullOrWhiteSpace(title))
+        {
+            throw new ArgumentException("Error: Title cannot be empty.", nameof(title));
+        }
         Title = title;
         Content = content;
         ImageUrl = imageUrl;
