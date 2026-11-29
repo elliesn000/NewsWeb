@@ -45,7 +45,25 @@ public class ArticlesController : ControllerBase
         _context.Articles.Add(article);
         await _context.SaveChangesAsync();
 
-        return CreatedAtAction(nameof(GetArticleById), new { id = article.Id }, article);
+        var articleCre = ArticleDTO.FromArticle(article);
+
+        return CreatedAtAction(nameof(GetArticleById), new { id = article.Id }, articleCre);
+    }
+
+
+    [HttpPut("{id}")]
+    public async Task<ActionResult<ArticleDTO>> UpdateArticle(int id, ArticleDTO articleDTO)
+    {
+        var article = await _context.Articles.FindAsync(id);
+        if (article == null)
+        {
+            return NotFound();
+        }
+
+        article.Update(articleDTO.Title, articleDTO.Content, articleDTO.ImageUrl);
+        await _context.SaveChangesAsync();
+
+        return Ok(ArticleDTO.FromArticle(article));
     }
 
     //[HttpPut("{id}")]
@@ -54,4 +72,11 @@ public class ArticlesController : ControllerBase
 
 
     //}
+    //var article = Article.Create(articleDTO.Title, articleDTO.Content, articleDTO.ImageUrl);
+
+    //_context.Articles.Add(article);
+    //await _context.SaveChangesAsync();
+
+    //return CreatedAtAction(nameof(GetArticleById), new { id = article.Id }, article);
 }
+
