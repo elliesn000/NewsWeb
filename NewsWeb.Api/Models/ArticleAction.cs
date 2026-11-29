@@ -1,4 +1,5 @@
 ﻿using NewsWeb.Api.Models;
+public enum ActionType { Created, Edited, ChangedStatus }
 public class ArticleAction
 {
     public int Id { get; set; }
@@ -24,7 +25,3 @@ public class ArticleAction
 
     
 
-public enum  ActionType
-{
-    Created, Edited, ChangedStatus,
-}

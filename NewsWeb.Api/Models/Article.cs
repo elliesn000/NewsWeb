@@ -1,11 +1,12 @@
 ﻿namespace NewsWeb.Api.Models;
+
 public class Article
 {
     public int Id { get; set; }
     public string Title { get; set; } = string.Empty;
     public string? Content { get; set; }
     public string? ImageUrl { get; set; }
-    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public DateTime CreatedAt { get; private set; } = DateTime.UtcNow;
     public ArticleStatus Status { get; set; } = ArticleStatus.Draft;
     public List<ArticleAction> ArticleActions { get; } = [];
     public List<AppUser> AppUsers { get; } = [];
@@ -26,6 +27,5 @@ public class Article
         ImageUrl = imageUrl;
     }
 }
-public enum ArticleStatus {
-    Draft, Published, Deleted }
 
+public enum ArticleStatus { Draft, Published, Deleted }

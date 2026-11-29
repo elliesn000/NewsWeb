@@ -38,21 +38,19 @@ public class ArticlesController : ControllerBase
     }
 
     [HttpPost]
-    public async Task<ActionResult<ArticleDTO>> CreateArticle(ArticleDTO articleDTO)
+    public async Task<ActionResult<ArticleDTO>> CreateArticle(ArticleInputDTO input)
     {
-        var article = Article.Create(articleDTO.Title, articleDTO.Content, articleDTO.ImageUrl);
+        var article = Article.Create(input.Title, input.Content, input.ImageUrl);
 
         _context.Articles.Add(article);
         await _context.SaveChangesAsync();
 
-        var articleCre = ArticleDTO.FromArticle(article);
-
-        return CreatedAtAction(nameof(GetArticleById), new { id = article.Id }, articleCre);
+        return CreatedAtAction(nameof(GetArticleById), new { id = article.Id }, ArticleDTO.FromArticle(article));
     }
 
 
     [HttpPut("{id}")]
-    public async Task<ActionResult<ArticleDTO>> UpdateArticle(int id, ArticleDTO articleDTO)
+    public async Task<ActionResult<ArticleDTO>> UpdateArticle(int id, ArticleInputDTO input)
     {
         var article = await _context.Articles.FindAsync(id);
         if (article == null)
@@ -60,23 +58,10 @@ public class ArticlesController : ControllerBase
             return NotFound();
         }
 
-        article.Update(articleDTO.Title, articleDTO.Content, articleDTO.ImageUrl);
+        article.Update(input.Title, input.Content, input.ImageUrl);
         await _context.SaveChangesAsync();
 
         return Ok(ArticleDTO.FromArticle(article));
     }
-
-    //[HttpPut("{id}")]
-    //public async Task<ActionResult<Article>> UpdateArticle(int id, Article article)
-    //{
-
-
-    //}
-    //var article = Article.Create(articleDTO.Title, articleDTO.Content, articleDTO.ImageUrl);
-
-    //_context.Articles.Add(article);
-    //await _context.SaveChangesAsync();
-
-    //return CreatedAtAction(nameof(GetArticleById), new { id = article.Id }, article);
 }
 

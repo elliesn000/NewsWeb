@@ -1,4 +1,5 @@
 ﻿namespace NewsWeb.Api.Models;
+public enum UserRole { None, Writer, Publisher, Admin }
 public class AppUser
 {
     public int Id { get; set; }
@@ -17,8 +18,7 @@ public class AppUser
     }
 }
 
-public enum UserRole { 
-    None,Writer,Publisher,Admin }
+
 
 
     
