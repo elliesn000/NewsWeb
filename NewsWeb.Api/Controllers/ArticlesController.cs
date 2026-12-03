@@ -56,7 +56,7 @@ public class ArticlesController : ControllerBase
     }
 
     [HttpPut("{id}")]
-    public async Task<ActionResult<ArticleDTO>> UpdateArticle(int id, ArticleInputDTO input)
+    public async Task<ActionResult<ArticleDTO>> UpdateArticle(int id, [FromBody] ArticleInputDTO input)
     {
         try
         {

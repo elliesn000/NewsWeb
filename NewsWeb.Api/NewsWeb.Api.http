@@ -5,12 +5,7 @@ GET {{NewsWeb.Api_HostAddress}}/api/articles
 
 ###
 
-GET {{NewsWeb.Api_HostAddress}}/api/articles
-
-###
-
-@id=0
-GET {{NewsWeb.Api_HostAddress}}/api/articles/2
+GET {{NewsWeb.Api_HostAddress}}/api/articles/3
 
 
 ###
@@ -19,9 +14,58 @@ POST {{NewsWeb.Api_HostAddress}}/api/articles
 Content-Type: application/json
 
 {
-  "title": "Article testpost1",
-  "content": "Content of Article testpost1",
-  "imageUrl": "https://example.com/image2.jpg",
+  "title": "Article test1",
+  "content": "Content of Article test1",
+  "imageUrl": "ag"
+}
+
+###
+
+POST {{NewsWeb.Api_HostAddress}}/api/articles
+Content-Type: application/json
+
+{
+  "title": "Article test2",
+  "content": "Content of Article test2",
+  "imageUrl": ""
+}
+
+###
+
+
+POST {{NewsWeb.Api_HostAddress}}/api/articles
+Content-Type: application/json
+
+{
+  "title": "Article test3",
+  "content": "",
+  "imageUrl": ""
+}
+
+###
+
+
+POST {{NewsWeb.Api_HostAddress}}/api/articles
+Content-Type: application/json
+
+{
+  "title": "Article test4",
+  "content": "",
+  "imageUrl": ""
+}
+
+###
+
+
+
+@id=8
+PUT {{NewsWeb.Api_HostAddress}}/api/articles/{{id}}
+Content-Type: application/json
+
+{
+  "title": "test put2",
+  "content": "",
+  "imageUrl": ""
 }
 
 ###
