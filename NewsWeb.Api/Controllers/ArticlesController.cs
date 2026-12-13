@@ -16,7 +16,7 @@ public class ArticlesController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult<List<Article>>> GetArticles()
+    public async Task<ActionResult<List<ArticleDTO>>> GetArticles()
     {
         var articles = await _context.Articles
             .AsNoTracking()
@@ -30,7 +30,7 @@ public class ArticlesController : ControllerBase
     public async Task<ActionResult<Article>> GetArticleById(int id)
     {
         var article = await _context.Articles.FindAsync(id);
-        if (article == null)
+        if (article == null || article.Status == ArticleStatus.Deleted)
         {
             return NotFound();
         }
@@ -38,7 +38,7 @@ public class ArticlesController : ControllerBase
     }
 
     [HttpPost]
-    public async Task<ActionResult<ArticleDTO>> CreateArticle(ArticleInputDTO input)
+    public async Task<ActionResult<ArticleDTO>> CreateArticle(ArticleInputRequest input)
     {
         try
         {
@@ -56,12 +56,12 @@ public class ArticlesController : ControllerBase
     }
 
     [HttpPut("{id}")]
-    public async Task<ActionResult<ArticleDTO>> UpdateArticle(int id, [FromBody] ArticleInputDTO input)
+    public async Task<ActionResult<ArticleDTO>> UpdateArticle(int id, [FromBody] ArticleInputRequest input)
     {
         try
         {
             var article = await _context.Articles.FindAsync(id);
-            if (article == null)
+            if (article == null || article.Status == ArticleStatus.Deleted)
             {
                 return NotFound();
             }
@@ -73,6 +73,49 @@ public class ArticlesController : ControllerBase
         {
             return BadRequest(new { error = ex.Message });
         }
+    }
+
+
+    [HttpPatch("{id}/status")]
+    public async Task<ActionResult<ArticleDTO>> ChangeArticleStatus(int id)
+    {
+        var article = await _context.Articles.FindAsync(id);
+        if (article == null || article.Status == ArticleStatus.Deleted)
+        {
+            return NotFound();
+        }
+
+        var newStatus = article.Status == ArticleStatus.Draft ? ArticleStatus.Published : ArticleStatus.Draft;
+        article.UpdateStatus(newStatus);
+        await _context.SaveChangesAsync();
+        return Ok(ArticleDTO.FromArticle(article));
+    }
+
+    [HttpPatch("{id}/softDelete")]
+    public async Task<ActionResult<ArticleDTO>> SoftDeleteArticle(int id)
+    {
+        var article = await _context.Articles.FindAsync(id);
+        if (article == null || article.Status == ArticleStatus.Deleted)
+        {
+            return NotFound();
+        }
+        article.UpdateStatus(ArticleStatus.Deleted);
+        await _context.SaveChangesAsync();
+        return Ok(ArticleDTO.FromArticle(article));
+    }
+
+    [HttpDelete("{id}")]
+    public async Task<ActionResult> DeleteArticle(int id)
+    {
+        var article = await _context.Articles.FindAsync(id);
+        if (article == null || article.Status != ArticleStatus.Deleted)
+        {
+            return NotFound();
+        }
+
+        _context.Articles.Remove(article);
+        await _context.SaveChangesAsync();
+        return NoContent();
     }
 }
 

@@ -1,5 +1,5 @@
 ﻿namespace NewsWeb.Api.Models;
-public class ArticleInputDTO
+public class ArticleInputRequest
 {
     public string Title { get; set; } = string.Empty;
     public string? Content { get; set; }

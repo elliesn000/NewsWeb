@@ -1,5 +1,4 @@
 ﻿namespace NewsWeb.Api.Models;
-
 public class ArticleDTO
 {
     public int Id { get; set; }

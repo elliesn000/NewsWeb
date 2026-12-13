@@ -34,6 +34,11 @@ public class Article
         Content = content;
         ImageUrl = imageUrl;
     }
+
+    public void UpdateStatus(ArticleStatus status)
+    {
+        Status = status;
+    }
 }
 
 public enum ArticleStatus { Draft, Published, Deleted }

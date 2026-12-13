@@ -7,7 +7,6 @@ GET {{NewsWeb.Api_HostAddress}}/api/articles
 
 GET {{NewsWeb.Api_HostAddress}}/api/articles/3
 
-
 ###
 
 POST {{NewsWeb.Api_HostAddress}}/api/articles
@@ -21,43 +20,6 @@ Content-Type: application/json
 
 ###
 
-POST {{NewsWeb.Api_HostAddress}}/api/articles
-Content-Type: application/json
-
-{
-  "title": "Article test2",
-  "content": "Content of Article test2",
-  "imageUrl": ""
-}
-
-###
-
-
-POST {{NewsWeb.Api_HostAddress}}/api/articles
-Content-Type: application/json
-
-{
-  "title": "Article test3",
-  "content": "",
-  "imageUrl": ""
-}
-
-###
-
-
-POST {{NewsWeb.Api_HostAddress}}/api/articles
-Content-Type: application/json
-
-{
-  "title": "Article test4",
-  "content": "",
-  "imageUrl": ""
-}
-
-###
-
-
-
 @id=8
 PUT {{NewsWeb.Api_HostAddress}}/api/articles/{{id}}
 Content-Type: application/json
@@ -69,3 +31,4 @@ Content-Type: application/json
 }
 
 ###
+
