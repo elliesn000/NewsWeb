@@ -1,5 +1,5 @@
 ﻿namespace NewsWeb.Api.Models;
-
+public enum ArticleStatus { Draft, Published, Deleted }
 public class Article
 {
     public int Id { get; set; }
@@ -41,4 +41,3 @@ public class Article
     }
 }
 
-public enum ArticleStatus { Draft, Published, Deleted }

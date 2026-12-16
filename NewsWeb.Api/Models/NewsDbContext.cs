@@ -13,7 +13,7 @@ public class NewsDbContext : DbContext
     public DbSet<AppUser> AppUsers { get; set; }
     public DbSet<ArticleAction> ArticleActions { get; set; }
 
-
+    //seed data-----------------------------
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
         optionsBuilder
@@ -23,9 +23,9 @@ public class NewsDbContext : DbContext
             {
                 var users = new[]
                 {
-                    AppUser.Create ("user1", UserRole.Writer),
-                    AppUser.Create ("user2", UserRole.Publisher),
-                    AppUser.Create ("user3", UserRole.Admin),
+                    AppUser.Create ("usertest1", UserRole.ContentCreator),
+                    AppUser.Create ("usertest2", UserRole.MarketingManager),
+                    AppUser.Create ("usertest3", UserRole.SuperAdmin),
                 };
                 await context.Set<AppUser>().AddRangeAsync(users, cancellationToken);
                 await context.SaveChangesAsync(cancellationToken);
@@ -35,9 +35,9 @@ public class NewsDbContext : DbContext
             {
                 var articles = new[]
                 {
-                    Article.Create ("Article 1", "Content of Article 1", "https://example.com/image1.jpg"),
-                    Article.Create ("Article 2", "Content of Article 2", "https://example.com/image2.jpg"),
-                    Article.Create ("Article 3", "Content of Article 3", "https://example.com/image3.jpg"),
+                    Article.Create ("Article test 1", "Content of Article 1", "https://example.com/image1.jpg"),
+                    Article.Create ("Article test 2", "Content of Article 2", "https://example.com/image2.jpg"),
+                    Article.Create ("Article test 3", "Content of Article 3", "https://example.com/image3.jpg"),
                 };
                 await context.Set<Article>().AddRangeAsync(articles, cancellationToken);
                 await context.SaveChangesAsync(cancellationToken);
@@ -62,9 +62,9 @@ public class NewsDbContext : DbContext
             {
                 var users = new[]
                 {
-                    AppUser.Create ("user1", UserRole.Writer),
-                    AppUser.Create ("user2", UserRole.Publisher),
-                    AppUser.Create ("user3", UserRole.Admin),
+                    AppUser.Create ("usertest1", UserRole.ContentCreator),
+                    AppUser.Create ("usertest2", UserRole.MarketingManager),
+                    AppUser.Create ("usertest3", UserRole.SuperAdmin),
                 };
                 context.Set<AppUser>().AddRange(users);
                 context.SaveChanges();
@@ -73,9 +73,9 @@ public class NewsDbContext : DbContext
             {
                 var articles = new[]
                 {
-                    Article.Create ("Article 1", "Content of Article 1", "https://example.com/image1.jpg"),
-                    Article.Create ("Article 2", "Content of Article 2", "https://example.com/image2.jpg"),
-                    Article.Create ("Article 3", "Content of Article 3", "https://example.com/image3.jpg"),
+                    Article.Create ("Article test 1", "Content of Article 1", "https://example.com/image1.jpg"),
+                    Article.Create ("Article test 2", "Content of Article 2", "https://example.com/image2.jpg"),
+                    Article.Create ("Article test 3", "Content of Article 3", "https://example.com/image3.jpg"),
                 };
                 context.Set<Article>().AddRange(articles);
                 context.SaveChanges();
