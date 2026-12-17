@@ -8,8 +8,10 @@ public class Article
     public string? ImageUrl { get; set; }
     public DateTime CreatedAt { get; private set; } = DateTime.UtcNow;
     public ArticleStatus Status { get; set; } = ArticleStatus.Draft;
-    public List<ArticleAction> ArticleActions { get; } = [];
-    public List<AppUser> AppUsers { get; } = [];
+    public int CreatedUserId { get; set; }
+    public AppUser CreatedUser { get; set; } = null!;
+    public Nullable<int> PublishedUserId { get; set; }
+    public AppUser? PublishedUser { get; set; }
 
     public static Article Create(string title, string? content, string? imageUrl)
     {
@@ -40,4 +42,3 @@ public class Article
         Status = status;
     }
 }
-

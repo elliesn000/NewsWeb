@@ -3,19 +3,22 @@ public enum UserRole { ContentCreator, MarketingManager, SuperAdmin }
 public class AppUser
 {
     public int Id { get; set; }
-    public string Username { get; set; } = string.Empty;
+    public string Email { get; set; } = string.Empty;
+    public string? Password { get; set; }
+    public string? Username { get; set; }
     public UserRole Role { get; set; } = UserRole.ContentCreator;
-    public List<ArticleAction> ArticleActions { get; } = [];
     public List<Article> Articles { get; } = [];
 
-    public static AppUser Create(string username, UserRole role)
+    public static AppUser Create(string email, string password, string? username, UserRole role)
     {
-        if(string.IsNullOrWhiteSpace(username))
+        if(string.IsNullOrWhiteSpace(email))
         {
-            throw new ArgumentException("Error: Username cannot be empty.", nameof(username));
+            throw new ArgumentException("Error: Email cannot be empty.", nameof(email));
         }
         return new AppUser
-        {            
+        {
+            Email = email,
+            Password = password,
             Username = username,
             Role = role
         };
