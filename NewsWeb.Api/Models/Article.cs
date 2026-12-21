@@ -9,9 +9,9 @@ public class Article
     public DateTime CreatedAt { get; private set; } = DateTime.UtcNow;
     public ArticleStatus Status { get; set; } = ArticleStatus.Draft;
     public int CreatedUserId { get; set; }
-    public AppUser CreatedUser { get; set; } = null!;
+    public User CreatedUser { get; set; } = null!;
     public Nullable<int> PublishedUserId { get; set; }
-    public AppUser? PublishedUser { get; set; }
+    public User? PublishedUser { get; set; }
 
     public static Article Create(string title, string? content, string? imageUrl)
     {

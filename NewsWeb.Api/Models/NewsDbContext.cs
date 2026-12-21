@@ -10,7 +10,7 @@ public class NewsDbContext : DbContext
     }
 
     public DbSet<Article> Articles { get; set; }
-    public DbSet<AppUser> AppUsers { get; set; }
+    public DbSet<User> AppUsers { get; set; }
 
     //seed data-----------------------------
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
@@ -18,15 +18,15 @@ public class NewsDbContext : DbContext
         optionsBuilder
         .UseAsyncSeeding(async (context, _, cancellationToken) =>
         {
-            if (!await context.Set<AppUser>().AnyAsync(cancellationToken))
+            if (!await context.Set<User>().AnyAsync(cancellationToken))
             {
                 var users = new[]
                 {
-                    AppUser.Create ("contenttest1@example.com", "Password123!", "contentcreator1", UserRole.ContentCreator),
-                    AppUser.Create ("marketingtest1@example.com", "Password123!", "marketingmanager1", UserRole.MarketingManager),
-                    AppUser.Create ("supertest1@example.com", "Password123!", "superadmin1", UserRole.SuperAdmin),
+                    User.Create ("contenttest1@example.com", "Password123!", "contentcreator1", UserRole.ContentCreator),
+                    User.Create ("marketingtest1@example.com", "Password123!", "marketingmanager1", UserRole.MarketingManager),
+                    User.Create ("supertest1@example.com", "Password123!", "superadmin1", UserRole.SuperAdmin),
                 };
-                await context.Set<AppUser>().AddRangeAsync(users, cancellationToken);
+                await context.Set<User>().AddRangeAsync(users, cancellationToken);
                 await context.SaveChangesAsync(cancellationToken);
             }
 
@@ -47,15 +47,15 @@ public class NewsDbContext : DbContext
 
         .UseSeeding((context, _) =>
         {
-            if (!context.Set<AppUser>().Any())
+            if (!context.Set<User>().Any())
             {
                 var users = new[]
                 {
-                    AppUser.Create ("contenttest1@example.com", "Password123!", "contentcreator1", UserRole.ContentCreator),
-                    AppUser.Create ("marketingtest1@example.com", "Password123!", "marketingmanager1", UserRole.MarketingManager),
-                    AppUser.Create ("supertest1@example.com", "Password123!", "superadmin1", UserRole.SuperAdmin),
+                    User.Create ("contenttest1@example.com", "Password123!", "contentcreator1", UserRole.ContentCreator),
+                    User.Create ("marketingtest1@example.com", "Password123!", "marketingmanager1", UserRole.MarketingManager),
+                    User.Create ("supertest1@example.com", "Password123!", "superadmin1", UserRole.SuperAdmin),
                 };
-                context.Set<AppUser>().AddRange(users);
+                context.Set<User>().AddRange(users);
                 context.SaveChanges();
             }
             if (!context.Set<Article>().Any())
