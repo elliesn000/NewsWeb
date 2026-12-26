@@ -11,10 +11,6 @@ public class User
 
     public static User Create(string email, string password, string? username, UserRole role)
     {
-        if(string.IsNullOrWhiteSpace(email))
-        {
-            throw new ArgumentException("Error: Email cannot be empty.", nameof(email));
-        }
         return new User
         {
             Email = email,
@@ -24,8 +20,6 @@ public class User
         };
     }
 }
-
-
 
 
     

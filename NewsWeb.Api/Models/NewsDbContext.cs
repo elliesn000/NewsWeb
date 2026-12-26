@@ -10,7 +10,7 @@ public class NewsDbContext : DbContext
     }
 
     public DbSet<Article> Articles { get; set; }
-    public DbSet<User> AppUsers { get; set; }
+    public DbSet<User> Users { get; set; }
 
     //seed data-----------------------------
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
