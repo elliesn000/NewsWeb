@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using NewsWeb.Api.Models;
+using NewsWeb.Api.Services;
 using System.Text.Json.Serialization;
 
 var MyAllowSpecificOrigins = "_myAllowSpecificOrigins";
@@ -28,6 +29,8 @@ builder.Services.AddOpenApi();
 builder.Services.AddDbContext<NewsDbContext>(options =>
     options.UseSqlServer(
         builder.Configuration.GetConnectionString("NewsDb")));
+
+builder.Services.AddScoped<IUserService, UserService>();
 
 var app = builder.Build();
 

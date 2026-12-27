@@ -8,8 +8,8 @@ public class Article
     public string? ImageUrl { get; set; }
     public DateTime CreatedAt { get; private set; } = DateTime.UtcNow;
     public ArticleStatus Status { get; set; } = ArticleStatus.Draft;
-    public int CreatedUserId { get; set; }
-    public User CreatedUser { get; set; } = null!;
+    public Nullable<int> CreatedUserId { get; set; } //waiting for update user to be created for presentation article.
+    public User CreatedUser { get; set; } = null!; //waiting for update user to be created for presentation article.
     public Nullable<int> PublishedUserId { get; set; }
     public User? PublishedUser { get; set; }
 

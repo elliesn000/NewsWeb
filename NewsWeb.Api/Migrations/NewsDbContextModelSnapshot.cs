@@ -22,70 +22,6 @@ namespace NewsWeb.Api.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("AppUserArticle", b =>
-                {
-                    b.Property<int>("AppUsersId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("ArticlesId")
-                        .HasColumnType("int");
-
-                    b.HasKey("AppUsersId", "ArticlesId");
-
-                    b.HasIndex("ArticlesId");
-
-                    b.ToTable("AppUserArticle");
-                });
-
-            modelBuilder.Entity("ArticleAction", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("AppUserId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("ArticleId")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime>("Time")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int>("Type")
-                        .HasColumnType("int");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("AppUserId");
-
-                    b.HasIndex("ArticleId");
-
-                    b.ToTable("ArticleActions");
-                });
-
-            modelBuilder.Entity("NewsWeb.Api.Models.AppUser", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("Role")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Username")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("AppUsers");
-                });
-
             modelBuilder.Entity("NewsWeb.Api.Models.Article", b =>
                 {
                     b.Property<int>("Id")
@@ -100,8 +36,14 @@ namespace NewsWeb.Api.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<int>("CreatedUserId")
+                        .HasColumnType("int");
+
                     b.Property<string>("ImageUrl")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("PublishedUserId")
+                        .HasColumnType("int");
 
                     b.Property<int>("Status")
                         .HasColumnType("int");
@@ -110,53 +52,72 @@ namespace NewsWeb.Api.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("UserId")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("CreatedUserId");
+
+                    b.HasIndex("PublishedUserId");
+
+                    b.HasIndex("UserId");
 
                     b.ToTable("Articles");
                 });
 
-            modelBuilder.Entity("AppUserArticle", b =>
+            modelBuilder.Entity("NewsWeb.Api.Models.User", b =>
                 {
-                    b.HasOne("NewsWeb.Api.Models.AppUser", null)
-                        .WithMany()
-                        .HasForeignKey("AppUsersId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
 
-                    b.HasOne("NewsWeb.Api.Models.Article", null)
-                        .WithMany()
-                        .HasForeignKey("ArticlesId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-            modelBuilder.Entity("ArticleAction", b =>
-                {
-                    b.HasOne("NewsWeb.Api.Models.AppUser", "AppUser")
-                        .WithMany("ArticleActions")
-                        .HasForeignKey("AppUserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
-                    b.HasOne("NewsWeb.Api.Models.Article", "Article")
-                        .WithMany("ArticleActions")
-                        .HasForeignKey("ArticleId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                    b.Property<string>("PasswordHash")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
-                    b.Navigation("AppUser");
+                    b.Property<int>("Role")
+                        .HasColumnType("int");
 
-                    b.Navigation("Article");
-                });
+                    b.Property<string>("Username")
+                        .HasColumnType("nvarchar(max)");
 
-            modelBuilder.Entity("NewsWeb.Api.Models.AppUser", b =>
-                {
-                    b.Navigation("ArticleActions");
+                    b.HasKey("Id");
+
+                    b.ToTable("Users");
                 });
 
             modelBuilder.Entity("NewsWeb.Api.Models.Article", b =>
                 {
-                    b.Navigation("ArticleActions");
+                    b.HasOne("NewsWeb.Api.Models.User", "CreatedUser")
+                        .WithMany()
+                        .HasForeignKey("CreatedUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("NewsWeb.Api.Models.User", "PublishedUser")
+                        .WithMany()
+                        .HasForeignKey("PublishedUserId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("NewsWeb.Api.Models.User", null)
+                        .WithMany("Articles")
+                        .HasForeignKey("UserId");
+
+                    b.Navigation("CreatedUser");
+
+                    b.Navigation("PublishedUser");
+                });
+
+            modelBuilder.Entity("NewsWeb.Api.Models.User", b =>
+                {
+                    b.Navigation("Articles");
                 });
 #pragma warning restore 612, 618
         }

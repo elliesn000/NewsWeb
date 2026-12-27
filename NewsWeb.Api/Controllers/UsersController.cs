@@ -1,8 +1,8 @@
-﻿using BCrypt.Net;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using NewsWeb.Api.Models;
+using NewsWeb.Api.Services;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 
@@ -10,14 +10,9 @@ namespace NewsWeb.Api.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class UsersController(IConfiguration configuration) : ControllerBase
+    public class UsersController(IUserService userService, IConfiguration configuration, NewsDbContext context) : ControllerBase
     {
-        private readonly NewsDbContext _context;
-        //public UsersController(NewsDbContext context)
-        //{
-        //    _context = context;
-        //}
-
+        private readonly NewsDbContext _context = context;
         [HttpGet]
         public async Task<ActionResult<List<User>>> GetUsers()
         {
@@ -34,15 +29,18 @@ namespace NewsWeb.Api.Controllers
         {
             try
             {
-                if (string.IsNullOrWhiteSpace(input.Email) || string.IsNullOrWhiteSpace(input.Password))
+                var user = await userService.RegisterAsync(input);
+                if (user == null)
                 {
-                    return BadRequest("Email and password are required.");
+                    return BadRequest("Registration failed.");
                 }
-                var hashedPassword = BCrypt.Net.BCrypt.HashPassword(input.Password);
-                var createUser = Models.User.Create(input.Email, hashedPassword, input.Username, input.Role);
-                _context.Users.Add(createUser);
-                await _context.SaveChangesAsync();
-                return Ok(createUser);
+                return Ok(new UserDTO
+                {
+                    Id = user.Id,
+                    Email = user.Email,
+                    Username = user.Username,
+                    Role = user.Role
+                });
             }
             catch (ArgumentException ex)
             {
@@ -53,50 +51,14 @@ namespace NewsWeb.Api.Controllers
         [HttpPost("login")]
         public async Task<ActionResult<string>> Login(UserInputRequest input)
         {
-
-            if (string.IsNullOrWhiteSpace(input.Email) || string.IsNullOrWhiteSpace(input.Password))
+            var token = await userService.LoginAsync(input);
+            if(token == null)
             {
-                return BadRequest("Email and password are required.");
+                return BadRequest("Invalid email or password.");
             }
-            var user = _context.Users.FirstOrDefault(u => u.Email == input.Email);
-            if (user == null)
-            {
-                return Unauthorized("Invalid email or password.");
-            }
-            bool isPasswordValid = BCrypt.Net.BCrypt.Verify(input.Password, user.PasswordHash);
-            if (!isPasswordValid)
-            {
-                return Unauthorized("Invalid email or password.");
-            }
-
-            string token = CreateToken(user);
             return Ok(token);
         }
-        private string CreateToken(User user)
-
-        {
-            var claims = new List<Claim>
-            {
-                new Claim(ClaimTypes.Name, user.Username),
-                new Claim(ClaimTypes.Email, user.Email),
-                new Claim(ClaimTypes.Role, user.Role.ToString())
-            };
-
-            var key = new SymmetricSecurityKey(System.Text.Encoding.UTF8.GetBytes("your_secret_key_here"));
-            var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
-
-            var tokenDescriptor = new JwtSecurityToken(
-                issuer: configuration.GetValue<string>("Jwt:Issuer"),
-                audience: configuration.GetValue<string>("Jwt:Audience"),
-                claims: claims,
-                expires: DateTime.Now.AddDays(1),
-                signingCredentials: creds
-                );
-
-            return new JwtSecurityTokenHandler().WriteToken(tokenDescriptor);
-
-
-        }
+        
     }
 }
 
