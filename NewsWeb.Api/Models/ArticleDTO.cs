@@ -7,7 +7,8 @@ public class ArticleDTO
     public string? ImageUrl { get; set; }
     public DateTime CreatedAt { get; set; }
     public ArticleStatus Status { get; set; }
-
+    public int? CreatedUserId { get; set; }
+    public int? PublishedUserId { get; set; }
     public static ArticleDTO FromArticle(Article article)
     {
         return new ArticleDTO
@@ -17,7 +18,9 @@ public class ArticleDTO
             Content = article.Content,
             ImageUrl = article.ImageUrl,
             CreatedAt = article.CreatedAt,
-            Status = article.Status
+            Status = article.Status,
+            CreatedUserId = article.CreatedUserId,
+            PublishedUserId = article.PublishedUserId,
         };
     }
 }

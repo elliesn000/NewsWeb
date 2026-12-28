@@ -16,21 +16,20 @@ public class NewsDbContext : DbContext
     {
         modelBuilder.Entity<Article>()
             .HasOne(a => a.CreatedUser)
-            .WithMany()
+            .WithMany( u => u.CreatedArticles)
             .HasForeignKey(a => a.CreatedUserId)
-            .OnDelete(DeleteBehavior.Cascade)
+            .OnDelete(DeleteBehavior.SetNull)
             .IsRequired(false); //waiting for update user to be created for presentation article.
-        
-        
+
+
         modelBuilder.Entity<Article>()
             .HasOne(a => a.PublishedUser)
-            .WithMany()
+            .WithMany( u => u.PublishedArticles)
             .HasForeignKey(a => a.PublishedUserId)
-            .OnDelete(DeleteBehavior.SetNull)
+            .OnDelete(DeleteBehavior.NoAction)
             .IsRequired(false);
     }
-
-
+}
 
 
 
@@ -96,4 +95,4 @@ public class NewsDbContext : DbContext
     //        }
     //    });
     //}
-}
+

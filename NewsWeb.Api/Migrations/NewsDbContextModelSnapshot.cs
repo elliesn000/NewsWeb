@@ -36,7 +36,7 @@ namespace NewsWeb.Api.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedUserId")
+                    b.Property<int?>("CreatedUserId")
                         .HasColumnType("int");
 
                     b.Property<string>("ImageUrl")
@@ -52,16 +52,11 @@ namespace NewsWeb.Api.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int?>("UserId")
-                        .HasColumnType("int");
-
                     b.HasKey("Id");
 
                     b.HasIndex("CreatedUserId");
 
                     b.HasIndex("PublishedUserId");
-
-                    b.HasIndex("UserId");
 
                     b.ToTable("Articles");
                 });
@@ -96,19 +91,14 @@ namespace NewsWeb.Api.Migrations
             modelBuilder.Entity("NewsWeb.Api.Models.Article", b =>
                 {
                     b.HasOne("NewsWeb.Api.Models.User", "CreatedUser")
-                        .WithMany()
+                        .WithMany("CreatedArticles")
                         .HasForeignKey("CreatedUserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("NewsWeb.Api.Models.User", "PublishedUser")
-                        .WithMany()
-                        .HasForeignKey("PublishedUserId")
                         .OnDelete(DeleteBehavior.SetNull);
 
-                    b.HasOne("NewsWeb.Api.Models.User", null)
-                        .WithMany("Articles")
-                        .HasForeignKey("UserId");
+                    b.HasOne("NewsWeb.Api.Models.User", "PublishedUser")
+                        .WithMany("PublishedArticles")
+                        .HasForeignKey("PublishedUserId")
+                        .OnDelete(DeleteBehavior.NoAction);
 
                     b.Navigation("CreatedUser");
 
@@ -117,7 +107,9 @@ namespace NewsWeb.Api.Migrations
 
             modelBuilder.Entity("NewsWeb.Api.Models.User", b =>
                 {
-                    b.Navigation("Articles");
+                    b.Navigation("CreatedArticles");
+
+                    b.Navigation("PublishedArticles");
                 });
 #pragma warning restore 612, 618
         }

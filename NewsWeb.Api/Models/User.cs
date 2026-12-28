@@ -7,7 +7,8 @@ public class User
     public string PasswordHash { get; set; } = string.Empty;
     public string? Username { get; set; }
     public UserRole Role { get; set; } = UserRole.ContentCreator;
-    public List<Article> Articles { get; } = [];
+    public List<Article> CreatedArticles { get; } = [];
+    public List<Article> PublishedArticles { get; } = [];
 
     public static User Create(string email, string password, string? username, UserRole role)
     {

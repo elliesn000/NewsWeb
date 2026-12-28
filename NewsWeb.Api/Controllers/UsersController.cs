@@ -1,64 +1,57 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.IdentityModel.Tokens;
 using NewsWeb.Api.Models;
 using NewsWeb.Api.Services;
-using System.IdentityModel.Tokens.Jwt;
-using System.Security.Claims;
+namespace NewsWeb.Api.Controllers;
 
-namespace NewsWeb.Api.Controllers
+[Route("api/[controller]")]
+[ApiController]
+public class UsersController(IUserService userService, NewsDbContext context) : ControllerBase
 {
-    [Route("api/[controller]")]
-    [ApiController]
-    public class UsersController(IUserService userService, IConfiguration configuration, NewsDbContext context) : ControllerBase
+    [Authorize(Roles = "SuperAdmin")]
+    [HttpGet]
+    public async Task<ActionResult<List<UserDTO>>> GetUsers()
     {
-        private readonly NewsDbContext _context = context;
-        [HttpGet]
-        public async Task<ActionResult<List<User>>> GetUsers()
-        {
-            var users = await _context.Users
-                .OrderByDescending(u => u.Role)
-                .OrderByDescending(u => u.Id)
-                .ToListAsync();
+        var users = await context.Users
+            .AsNoTracking()
+            .OrderByDescending(u => u.Role)
+            .ThenByDescending(u => u.Id)
+            .Select(u => UserDTO.FromUser(u))
+            .ToListAsync();
 
-            return Ok(users);
-        }
+        return Ok(users);
+    }
 
-        [HttpPost("register")]
-        public async Task<ActionResult<UserDTO>> Register(UserInputRequest input)
+    [Authorize(Roles = "SuperAdmin")]
+    [HttpPost("register")]
+    public async Task<ActionResult<UserDTO>> Register(UserInputRequest input)
+    {
+        try
         {
-            try
+            var user = await userService.RegisterAsync(input);
+            if (user == null)
             {
-                var user = await userService.RegisterAsync(input);
-                if (user == null)
-                {
-                    return BadRequest("Registration failed.");
-                }
-                return Ok(new UserDTO
-                {
-                    Id = user.Id,
-                    Email = user.Email,
-                    Username = user.Username,
-                    Role = user.Role
-                });
+                return BadRequest("Registration failed.");
             }
-            catch (ArgumentException ex)
-            {
-                return BadRequest(new { error = ex.Message });
-            }
-        }
 
-        [HttpPost("login")]
-        public async Task<ActionResult<string>> Login(UserInputRequest input)
-        {
-            var token = await userService.LoginAsync(input);
-            if(token == null)
-            {
-                return BadRequest("Invalid email or password.");
-            }
-            return Ok(token);
+            return Ok(UserDTO.FromUser(user));
         }
-        
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { error = ex.Message });
+        }
+    }
+
+    [AllowAnonymous]
+    [HttpPost("login")]
+    public async Task<ActionResult<string>> Login(UserInputRequest input)
+    {
+        var token = await userService.LoginAsync(input);
+        if (token == null)
+        {
+            return BadRequest("Invalid email or password.");
+        }
+        return Ok(token);
     }
 }
-

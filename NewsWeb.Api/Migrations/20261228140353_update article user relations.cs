@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace NewsWeb.Api.Migrations
 {
     /// <inheritdoc />
-    public partial class AddUserTable : Migration
+    public partial class updatearticleuserrelations : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -24,17 +24,10 @@ namespace NewsWeb.Api.Migrations
                 name: "CreatedUserId",
                 table: "Articles",
                 type: "int",
-                nullable: false,
-                defaultValue: 0);
-
-            migrationBuilder.AddColumn<int>(
-                name: "PublishedUserId",
-                table: "Articles",
-                type: "int",
                 nullable: true);
 
             migrationBuilder.AddColumn<int>(
-                name: "UserId",
+                name: "PublishedUserId",
                 table: "Articles",
                 type: "int",
                 nullable: true);
@@ -65,31 +58,18 @@ namespace NewsWeb.Api.Migrations
                 table: "Articles",
                 column: "PublishedUserId");
 
-            migrationBuilder.CreateIndex(
-                name: "IX_Articles_UserId",
-                table: "Articles",
-                column: "UserId");
-
             migrationBuilder.AddForeignKey(
                 name: "FK_Articles_Users_CreatedUserId",
                 table: "Articles",
                 column: "CreatedUserId",
                 principalTable: "Users",
                 principalColumn: "Id",
-                onDelete: ReferentialAction.Cascade);
+                onDelete: ReferentialAction.SetNull);
 
             migrationBuilder.AddForeignKey(
                 name: "FK_Articles_Users_PublishedUserId",
                 table: "Articles",
                 column: "PublishedUserId",
-                principalTable: "Users",
-                principalColumn: "Id",
-                onDelete: ReferentialAction.SetNull);
-
-            migrationBuilder.AddForeignKey(
-                name: "FK_Articles_Users_UserId",
-                table: "Articles",
-                column: "UserId",
                 principalTable: "Users",
                 principalColumn: "Id");
         }
@@ -105,10 +85,6 @@ namespace NewsWeb.Api.Migrations
                 name: "FK_Articles_Users_PublishedUserId",
                 table: "Articles");
 
-            migrationBuilder.DropForeignKey(
-                name: "FK_Articles_Users_UserId",
-                table: "Articles");
-
             migrationBuilder.DropTable(
                 name: "Users");
 
@@ -120,20 +96,12 @@ namespace NewsWeb.Api.Migrations
                 name: "IX_Articles_PublishedUserId",
                 table: "Articles");
 
-            migrationBuilder.DropIndex(
-                name: "IX_Articles_UserId",
-                table: "Articles");
-
             migrationBuilder.DropColumn(
                 name: "CreatedUserId",
                 table: "Articles");
 
             migrationBuilder.DropColumn(
                 name: "PublishedUserId",
-                table: "Articles");
-
-            migrationBuilder.DropColumn(
-                name: "UserId",
                 table: "Articles");
 
             migrationBuilder.CreateTable(
