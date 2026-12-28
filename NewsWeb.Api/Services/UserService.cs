@@ -28,7 +28,7 @@ public class UserService(NewsDbContext context, IConfiguration configuration) : 
         {
             Email = email,
             Username = input.Username,
-            Role = input.Role
+            //Role = input.Role
         };
 
         user.PasswordHash = new PasswordHasher<User>().HashPassword(user, input.Password);
