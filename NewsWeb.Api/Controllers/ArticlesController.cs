@@ -24,15 +24,14 @@ public class ArticlesController : ControllerBase
 
     [AllowAnonymous]
     [HttpGet]
-    public async Task<ActionResult<List<ArticleDTO>>> GetArticles()
+    public async Task<ActionResult<List<ArticleDTO>>> GetPublicArticles()
     {
         var articles = await _context.Articles
             .AsNoTracking()
-            .Where(a => a.Status != ArticleStatus.Deleted)
+            .Where(a => a.Status == ArticleStatus.Published)
             .OrderByDescending(a => a.CreatedAt)
             .Select(a => ArticleDTO.FromArticle(a))
             .ToListAsync();
-
         return Ok(articles);
     }
 
@@ -49,8 +48,25 @@ public class ArticlesController : ControllerBase
         return Ok(ArticleDTO.FromArticle(article));
     }
 
+
+    //authorized endpoints for content creators, marketing managers, and super admins------
+
+    [Authorize(Roles = "ContentCreator,MarketingManager,SuperAdmin")]
+    [HttpGet("admin")]
+    public async Task<ActionResult<List<ArticleDTO>>> GetArticles()
+    {
+        var articles = await _context.Articles
+            .AsNoTracking()
+            .Where(a => a.Status != ArticleStatus.Deleted)
+            .OrderByDescending(a => a.CreatedAt)
+            .Select(a => ArticleDTO.FromArticle(a))
+            .ToListAsync();
+        return Ok(articles);
+    }
+
+
     [Authorize(Roles = "ContentCreator,SuperAdmin")]
-    [HttpPost]
+    [HttpPost("admin/create")]
     public async Task<ActionResult<ArticleDTO>> CreateArticle(ArticleInputRequest input)
     {
         try
@@ -69,7 +85,7 @@ public class ArticlesController : ControllerBase
     }
 
     [Authorize(Roles = "ContentCreator,SuperAdmin")]
-    [HttpPut("{id}")]
+    [HttpPut("admin/{id}/edit")]
     public async Task<ActionResult<ArticleDTO>> UpdateArticle(int id, [FromBody] ArticleInputRequest input)
     {
         try
@@ -95,7 +111,7 @@ public class ArticlesController : ControllerBase
     }
 
     [Authorize(Roles = "MarketingManager,SuperAdmin")]
-    [HttpPatch("{id}/status")]
+    [HttpPatch("admin/{id}/status")]
     public async Task<ActionResult<ArticleDTO>> ChangeArticleStatus(int id)
     {
         var article = await _context.Articles.FindAsync(id);
@@ -114,7 +130,7 @@ public class ArticlesController : ControllerBase
     }
 
     [Authorize(Roles = "SuperAdmin")]
-    [HttpPatch("{id}/softDelete")]
+    [HttpPatch("admin/{id}/softDelete")]
     public async Task<ActionResult<ArticleDTO>> SoftDeleteArticle(int id)
     {
         var article = await _context.Articles.FindAsync(id);
@@ -128,7 +144,7 @@ public class ArticlesController : ControllerBase
         return Ok(ArticleDTO.FromArticle(article));
     }
 
-    ////delete - waiting
+    ////delete - waiting - now the deleted articles not shown in the list of articles, so we can just keep them in the database for now.
     //[Authorize(Roles = "SuperAdmin")]
     //[HttpDelete("{id}")]
     //public async Task<ActionResult> DeleteArticle(int id)

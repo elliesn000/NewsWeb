@@ -54,24 +54,28 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 
 var app = builder.Build();
 
-////seed super admin user if not exists--
-//using (var scope = app.Services.CreateScope())
-//{
-//    var db = scope.ServiceProvider.GetRequiredService<NewsDbContext>();
-//    if (!db.Users.Any(u => u.Role == UserRole.SuperAdmin))
-//    {
-//        var admin = new User
-//        {
-//            Email = "admin@newsweb.com",
-//            Username = "superadmin",
-//            Role = UserRole.SuperAdmin
-//        };
-//        admin.PasswordHash = new PasswordHasher<User>().HashPassword(admin, "superadmin");
-//        db.Users.Add(admin);
-//        db.SaveChanges();
-//    }
-//}
-////end seed super admin user if not exists----
+
+//seed super admin user if not exists--
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<NewsDbContext>();
+    var seeds = new[]
+    {
+        ("admin@newsweb.com", UserRole.SuperAdmin),
+        ("creator@newsweb.com", UserRole.ContentCreator),
+        ("manager@newsweb.com", UserRole.MarketingManager),
+    };
+    foreach (var (email, role) in seeds)
+    {
+        if (db.Users.Any(u => u.Email == email)) continue;
+        var user = new User { Email = email, Username = email, Role = role };
+        user.PasswordHash = new PasswordHasher<User>().HashPassword(user, "demo123");
+        db.Users.Add(user);
+    }
+    db.SaveChanges();
+}
+//end seed super admin user if not exists----
+
 
 if (app.Environment.IsDevelopment())
 {
@@ -84,6 +88,7 @@ app.UseRouting();
 
 app.UseCors(MyAllowSpecificOrigins);
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();

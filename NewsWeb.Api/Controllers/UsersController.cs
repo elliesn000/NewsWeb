@@ -52,6 +52,6 @@ public class UsersController(IUserService userService, NewsDbContext context) : 
         {
             return BadRequest("Invalid email or password.");
         }
-        return Ok(token);
+        return Ok(new { token });
     }
 }
